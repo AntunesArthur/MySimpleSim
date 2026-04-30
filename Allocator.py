@@ -213,8 +213,14 @@ class Allocator:
                 fca_rcsa = FcaRcsa.FcaRcsa(available_spectrum, demanded_slots)
                 fca_rcsa.frag_coef_rcsa()
                 list_of_allocable_regions = fca_rcsa.output_dict()
+            elif self.region_finding_algorithm == 'EEMPR':
+                from allocation_policies import EEMPR 
+                eempr_policy = EEMPR.EEMPR(available_spectrum, demanded_slots)
+                eempr_policy.execute_eempr()
+                list_of_allocable_regions = eempr_policy.output_dict()
             elif self.region_finding_algorithm == "reinforcement_agent_test":
                 state, info = self.rl_env.reset()  # Reset once at the start
+            
 
                 done = False
                 while not done:  # Keep predicting until allocation is complete
