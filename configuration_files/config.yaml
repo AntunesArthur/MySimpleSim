@@ -5,13 +5,13 @@ simulation:
   rounds_per_load: 5
   verbose: false
 
-  starting_load: 1000
-  final_load: 1600
-  step: 25
+  starting_load: 500
+  final_load: 1000
+  step: 100
 
   use_multi_criteria: false
   consider_crosstalk_threshold: true
-  region_finding_algorithm: FF # Examples: FF, BF, MMM, MF, fca_rcsa, reinforcement_agent_test (internal test phase)   ###
+  region_finding_algorithm: EEMPR # Examples: FF, BF, MMM, MF, fca_rcsa, reinforcement_agent_test (internal test phase)   ###
 
 
   seed:
