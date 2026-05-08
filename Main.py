@@ -136,6 +136,19 @@ def main():
             grapher.parse_csv_files()
             grapher.plot_curves()
 
+def main_single_process():
+    load, results = run_simulation_for_load(100)
+    for csv_file, (final_metric, confidence) in results.items():
+                logger.add_datapoint(csv_file, load, final_metric, confidence)
+    print(f"Completed simulation for load {load}")
+    sort_results = csv_metric_files.SortResults.sort_csv_by_first_column(csv_save_folder)
+    grapher = FinalStatisticsPlotter.MultiCurvePlotter(csv_save_folder, "plots") #updates plot after every simulation round is complete
+
+    # Plot metrics
+    grapher.parse_csv_files()
+    grapher.plot_curves()
+
 
 if __name__ == "__main__":
-    main()
+    # main()
+    main_single_process()
