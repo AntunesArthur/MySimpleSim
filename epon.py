@@ -10,7 +10,7 @@ class ONU:
         self.env = env
         self.onu_id = onu_id
         
-        #se a rede estiver cheia os pacotes agurdam no buffer 
+        #se a rede estiver cheia os pacotes agurdam no buffer -
         self.buffer = queue.Queue()  
         self.report_size = 0  #Quantidade de bytes aguardando na fila
 
