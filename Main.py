@@ -85,6 +85,7 @@ def run_simulation_for_load(load):
         if verbose and imposed_load == starting_load and interval == 0 :
             topology.draw_graph()
 
+        # NOTE Compact the traffic generation into a single method
         traffic_generator_object = TrafficGenerator.TrafficGenerator(XML_path, seed[interval])
         mean_holding_time = traffic_generator_object.get_mean_holding_time()
         _, _, inter_arrival_times, _ = traffic_generator_object.generate_poisson_events(imposed_load, mean_holding_time, max_attempts)
@@ -92,6 +93,7 @@ def run_simulation_for_load(load):
         call_duration_distribution, _ = traffic_generator_object.generate_call_durations(max_attempts2+1, mean_holding_time)
         generated_pairs = traffic_generator_object.generate_pairs(max_attempts2)
         call_types_dist = traffic_generator_object.generate_normal_distribution_call_types(max_attempts2)
+
         allocator = Allocator.Allocator(env, max_attempts2, traffic_generator_object, topology, generated_pairs, call_types_dist, inter_arrival_times, call_duration_distribution, verbose, imposed_load, metrics, seed[interval], interval, use_multi_criteria, consider_crosstalk_threshold, region_finding_algorithm, rl_environment, trained_model_path, max_episode_length, total_timesteps)
         env.process(allocator.allocation_process())
         start_time = time.time()
@@ -151,4 +153,6 @@ def main_single_process():
 
 if __name__ == "__main__":
     # main()
+    # TODO Add type annotations to all functions
+    # TODO Add comments to all functions
     main_single_process()

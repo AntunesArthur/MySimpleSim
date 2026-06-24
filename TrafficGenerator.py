@@ -91,6 +91,10 @@ class TrafficGenerator:
 
 
     def generate_poisson_events(self, load_erlangs, mean_holding_time, attempt_n_calls):
+        """ Generates inter-arrival times for Poisson process
+            It considers all the nodes as the same type
+            TODO Differs the call types to consider multiple node types (source device, fog and cloud nodes)
+        """
         # Using offered load in E to calculate
         call_arrival_rate = load_erlangs / mean_holding_time  # IN SECONDS 1000E/1s = 1000 calls/s
         # Total (simulation) time duration will depend on the arrival rate and number of desired calls to be attempted

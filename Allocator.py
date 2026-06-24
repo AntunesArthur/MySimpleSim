@@ -147,6 +147,7 @@ class Allocator:
             print(f"(Source/Destination): {self.generated_pairs[attempt][0]} -> {self.generated_pairs[attempt][1]}")
             print(f"rate: {self.call_info[self.num_call_types_dist[attempt]]['rate']}")
 
+        # TODO adjust the nodes to support multiple processing points (cloud & edge)
         if not self.use_multi_criteria:
             # SHORTEST PATHS TO THE SRC-DST
             shortest_paths = self.topology.find_n_shortest_paths(self.graph, self.generated_pairs[attempt][0],
@@ -274,7 +275,7 @@ class Allocator:
 
         while attempt < self.max_attempts:
             # Time distribution to initiate calls
-            yield self.env.timeout(self.inter_arrival_time_distribution[attempt])
+            yield self.env.timeout(self.inter_arrival_time_distribution[attempt]) # TODO Verify if its optional
             self.allocate_slots(attempt)
             attempt += 1
 
