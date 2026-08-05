@@ -28,6 +28,12 @@ simulation:
 
   rl_environment: None   # EX: Tetris1, Tetris3, etc. (Only set if "region_finding_algorithm" is set to "reinforcement_agent_test") Internal test phase
 
+#PON
+pon:
+  enabled: true
+  xml_path: "xml/pon.xml"   # topologia física da PON (OLT + ONUs), resolvida a partir do base_dir
+  verbose: false
+
 rl:
   trained_model_path: None #sould point to the .zip file containing the trained model/agent for testing.
   max_episode_length: 2240 #matrix_rows * matrix_cols
@@ -43,6 +49,11 @@ logging:
     - CpS
     - BCR
     - crosstalk
+    #PON (mundo a parte, ver seção "pon:" acima) - só é usado se pon.enabled=true
+    - PONThroughput
+    - PONCycleTime
+    - PONAvgWait
+    - PONIdleRatio
 
 paths:
   # base dir - resolved in code

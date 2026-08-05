@@ -10,6 +10,7 @@ def load_config(path="config.yaml"):
     log_cfg = cfg["logging"]
     paths = cfg["paths"]
     rl = cfg["rl"]
+    pon_cfg = cfg.get("pon", {"enabled": False, "xml_path": None, "verbose": False})
 
 
     matrix_rows = simulation["matrix_rows"]
@@ -46,6 +47,11 @@ def load_config(path="config.yaml"):
     csv_save_folder = base_dir / paths["csv_save_subfolder"]
     xml_path = base_dir / paths["xml_path"]
 
+    #PON — ver docs/PON_Integration.md
+    pon_enabled = pon_cfg.get("enabled", False)
+    pon_xml_path = (base_dir / pon_cfg["xml_path"]) if pon_enabled and pon_cfg.get("xml_path") else None
+    pon_verbose = pon_cfg.get("verbose", False)
+
     # Flat namespace for retrieving when we run the simulation
     return {
         "matrix_rows": matrix_rows,
@@ -69,4 +75,8 @@ def load_config(path="config.yaml"):
         "csv_files": csv_files,
         "csv_save_folder": csv_save_folder,
         "xml_path": xml_path,
+        "pon_enabled": pon_enabled,
+        "pon_xml_path": pon_xml_path,
+        "pon_verbose": pon_verbose,
     }
+

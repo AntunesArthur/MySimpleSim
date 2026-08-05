@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    pon.xml — Configuração da rede PON (mundo à parte, paralelo ao núcleo)
+    ========================================================================
+    Lida por pon.PonConfig.PonConfig. Schema idêntico ao epon.xml
+    validado no protótipo standalone.
+
+    seed e verbose podem ser sobrescritos em runtime pelo Main.py
+    (seed = mesmo seed[interval] usado pela rede de núcleo naquela
+    rodada; verbose = configuration_files/config.yaml -> pon.verbose).
+    duration-s permanece fixo aqui pois é um parâmetro físico da
+    amostra (quanto tempo de tráfego observar por rodada).
+-->
+
+<epon>
+
+    <!-- ===== REDE FÍSICA ===== -->
+    <network
+        name                = "PON-Edge"
+        upstream-rate-mbps  = "1000"
+        downstream-rate-mbps= "1000"
+        fiber-speed-kmps    = "200000"
+    />
+
+    <!-- ===== DBA — IPACT (Gated Service) ===== -->
+    <dba
+        algorithm           = "IPACT"
+        max-cycle-time-ms   = "2.0"
+        max-grant-bytes     = "15000"
+        guard-time-us       = "1.0"
+    />
+
+    <!-- ===== OLT ===== -->
+    <olt
+        id                  = "0"
+        feeder-distance-km  = "10"
+    />
+
+    <!-- ===== ONUs ===== -->
+    <onus>
+        <onu id="2"  distance-km="0.5" mean-packet-rate="200" mean-packet-size="512"  service-class="residential"/>
+        <onu id="3"  distance-km="1.0" mean-packet-rate="150" mean-packet-size="768"  service-class="residential"/>
+        <onu id="4"  distance-km="1.5" mean-packet-rate="300" mean-packet-size="256"  service-class="residential"/>
+        <onu id="5"  distance-km="1.2" mean-packet-rate="100" mean-packet-size="1024" service-class="residential"/>
+        <onu id="6"  distance-km="2.0" mean-packet-rate="250" mean-packet-size="512"  service-class="residential"/>
+        <onu id="7"  distance-km="2.5" mean-packet-rate="180" mean-packet-size="640"  service-class="residential"/>
+        <onu id="8"  distance-km="1.8" mean-packet-rate="220" mean-packet-size="512"  service-class="residential"/>
+        <onu id="9"  distance-km="3.0" mean-packet-rate="130" mean-packet-size="896"  service-class="residential"/>
+        <onu id="10" distance-km="3.5" mean-packet-rate="90"  mean-packet-size="1200" service-class="business"/>
+        <onu id="11" distance-km="2.2" mean-packet-rate="400" mean-packet-size="256"  service-class="residential"/>
+        <onu id="12" distance-km="4.0" mean-packet-rate="160" mean-packet-size="512"  service-class="residential"/>
+        <onu id="13" distance-km="4.5" mean-packet-rate="110" mean-packet-size="768"  service-class="business"/>
+        <onu id="14" distance-km="3.8" mean-packet-rate="270" mean-packet-size="384"  service-class="residential"/>
+        <onu id="15" distance-km="5.0" mean-packet-rate="80"  mean-packet-size="1500" service-class="business"/>
+        <onu id="16" distance-km="4.2" mean-packet-rate="190" mean-packet-size="512"  service-class="residential"/>
+        <onu id="17" distance-km="3.3" mean-packet-rate="210" mean-packet-size="448"  service-class="residential"/>
+    </onus>
+
+    <!-- ===== CONTROLE DA SIMULAÇÃO ===== -->
+    <simulation
+        duration-s  = "0.005"
+        seed        = "42"
+        verbose     = "false"
+    />
+
+</epon>

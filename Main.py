@@ -23,6 +23,12 @@ import concurrent.futures
 import csv_metric_files.SortResults
 import FinalStatisticsPlotter
 
+# PON ("mundo à parte" — roda no mesmo env SimPy do núcleo, uma vez por
+# rodada, sem interagir com Allocator/TopologyBuilder). Ver pon/PonNetwork.py.
+from pon.PonConfig import PonConfig
+from pon.PonNetwork import PonNetwork
+from pon.PonMetrics import PonMetrics
+
 #Get configurations.
 #A .yaml file can be used to better map the configurations used for every run
 # Assure load_config loads the right configuration file
@@ -45,6 +51,11 @@ final_load = cfg["final_load"]
 step = cfg["step"]
 use_multi_criteria = cfg["use_multi_criteria"]
 consider_crosstalk_threshold = cfg["consider_crosstalk_threshold"]
+
+#PON, a ideia é que a PON seja a parte do simulador e essa parte cuida disso
+pon_enabled = cfg["pon_enabled"]
+pon_xml_path = cfg["pon_xml_path"]
+pon_verbose = cfg["pon_verbose"]
 
 # Decides core and spectrum assignment strategy
 region_finding_algorithm = cfg["region_finding_algorithm"]
@@ -77,6 +88,7 @@ def run_simulation_for_load(load):
     rates = [entry['rate'] for entry in parser_object.get_calls_info()]
     slot_capacity = parser_object.get_slots_bandwidth()
     metrics = Metrics.Metrics(rates, slot_capacity)
+    pon_metrics = PonMetrics() if pon_enabled else None #so utiliza se pon estiver ativa
 
     for interval in range(rounds_per_load):
         imposed_load = load
@@ -84,6 +96,16 @@ def run_simulation_for_load(load):
         topology = TopologyBuilder.NetworkXGraphBuilder(XML_path, matrix_rows, matrix_cols)
         if verbose and imposed_load == starting_load and interval == 0 :
             topology.draw_graph()
+
+        #A Pon reaproveita o mesmo intervalo da seed usado pela rede do núcleo para que tenha reprodutibilidad
+        # e ic entre rodadas, não mexe no allocator ou topology,só compartilha a env
+        pon_config = None
+        if pon_enabled:
+            pon_config = PonConfig(str(pon_xml_path))
+            pon_config.override_seed(seed[interval])
+            pon_config.override_verbose(pon_verbose)
+            pon_network = PonNetwork(env, pon_config, seed=seed[interval])
+            pon_network.start()
 
         traffic_generator_object = TrafficGenerator.TrafficGenerator(XML_path, seed[interval])
         mean_holding_time = traffic_generator_object.get_mean_holding_time()
@@ -110,11 +132,26 @@ def run_simulation_for_load(load):
         metrics.calculate_end_of_simulation_round_bbr(allocator.get_blocked_bandwidth(), allocator.get_successful_bandwidth())
         metrics.reset_roundwise_stats()
 
+        if pon_enabled:
+            #env.run() acima já esperou os processos da PON terminarem
+            #(eles se auto-limitam por duration_s -- ver PonNetwork.py),
+            #então as métricas do OLT já estão completas para esta rodada.
+            pon_metrics.calculate_end_of_simulation_round(pon_network.olt, pon_config.duration_s)
+            pon_metrics.reset_roundwise_stats()
+
     results = {}
     for csv_file in csv_files:
         metric_name, algorithm = csv_file.split('_')
         method_name = f"calculate_final_{metric_name}_and_confidence_interval"
-        method = getattr(metrics, method_name)
+        if hasattr(metrics, method_name):
+            method = getattr(metrics, method_name)
+        elif pon_enabled and hasattr(pon_metrics, method_name):
+            method = getattr(pon_metrics, method_name)
+        else:
+            raise AttributeError(
+                f"Nenhum objeto de métricas implementa '{method_name}' "
+                f"(csv_file={csv_file}). Verifique csv_prefixes em config.yaml."
+            )
         final_metric, confidence = method()
         results[csv_file] = (final_metric, confidence)
 
